@@ -5,12 +5,17 @@ import { prisma } from '../lib/prisma.js';
 import { catchAsync } from '../utils/catchAsync.js';
 
 export const authenticate = catchAsync(async (req, res, next) => {
+    let token = req.cookies.accessToken;
+
+    // Fallback for Authorization header (e.g. for Postman testing without cookies)
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        throw new ApiError(401, 'Please authenticate');
+    if (!token && authHeader && authHeader.startsWith('Bearer ')) {
+        token = authHeader.split(' ')[1];
     }
 
-    const token = authHeader.split(' ')[1];
+    if (!token) {
+        throw new ApiError(401, 'Please authenticate');
+    }
     try {
         const payload = jwt.verify(token, config.jwt.secret);
 

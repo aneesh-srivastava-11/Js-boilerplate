@@ -1,6 +1,7 @@
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import pinoHttp from 'pino-http';
 import { logger } from './lib/logger.js';
 import { config } from './config/index.js';
@@ -20,8 +21,14 @@ app.use(express.json());
 // Parse urlencoded request body
 app.use(express.urlencoded({ extended: true }));
 
+// Parse cookies
+app.use(cookieParser());
+
 // Enable CORS
-app.use(cors());
+app.use(cors({
+    origin: config.env === 'production' ? config.clientUrl || 'http://localhost:5173' : 'http://localhost:5173',
+    credentials: true
+}));
 
 // HTTP request logger
 app.use(pinoHttp({ logger }));
